@@ -1,0 +1,38 @@
+{
+  "name": "ChromaStudio — Графический редактор для Chromebook",
+  "short_name": "ChromaStudio",
+  "description": "Полноценный офлайн графический редактор со слоями, поддержкой стилуса и автосохранением для ChromeOS.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b0b0f",
+  "theme_color": "#0b0b0f",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "file_handlers": [
+    {
+      "action": "./index.html",
+      "accept": {
+        "application/json": [".chroma"],
+        "image/openraster": [".ora"],
+        "image/png": [".png"],
+        "image/jpeg": [".jpg", ".jpeg"],
+        "image/webp": [".webp"]
+      }
+    }
+  ],
+  "categories": ["graphics", "design", "productivity"]
+}

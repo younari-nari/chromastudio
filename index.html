@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b0b0f" />
+  <title>ChromaStudio — Графический редактор для Chromebook</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand">
+          <div class="brand-mark">C</div>
+          <span class="brand-name">ChromaStudio</span>
+        </div>
+
+        <div class="menu-group">
+          <button class="menu-trigger" data-menu="menuFile">Файл</button>
+          <div class="dropdown-menu" id="menuFile">
+            <button class="dropdown-item" data-action="newProject"><span>Новый проект...</span><span class="kbd" data-kbd="newProject"></span></button>
+            <button class="dropdown-item" data-action="openProjects"><span>Менеджер проектов...</span><span class="kbd"></span></button>
+            <div class="dropdown-sep"></div>
+            <button class="dropdown-item" data-action="saveNow"><span>Сохранить в браузер</span><span class="kbd" data-kbd="saveNow"></span></button>
+            <button class="dropdown-item" data-action="exportChroma"><span>Сохранить файл проекта (.chroma)</span><span class="kbd"></span></button>
+            <button class="dropdown-item" data-action="exportOra"><span>Экспорт OpenRaster (.ora)</span><span class="kbd"></span></button>
+            <button class="dropdown-item" data-action="openFile"><span>Открыть (.chroma / .ora / PNG / JPG)</span><span class="kbd"></span></button>
+            <button class="dropdown-item" data-action="importAsLayer"><span>Импорт изображения как слой...</span><span class="kbd"></span></button>
+            <div class="dropdown-sep"></div>
+            <button class="dropdown-item" data-action="exportImage"><span>Экспорт изображения (PNG/JPG/WebP)...</span><span class="kbd" data-kbd="exportImage"></span></button>
+          </div>
+        </div>
+
+        <div class="menu-group">
+          <button class="menu-trigger" data-menu="menuEdit">Правка</button>
+          <div class="dropdown-menu" id="menuEdit">
+            <button class="dropdown-item" data-action="undo"><span>Отменить</span><span class="kbd" data-kbd="undo"></span></button>
+            <button class="dropdown-item" data-action="redo"><span>Повторить</span><span class="kbd" data-kbd="redo"></span></button>
+            <div class="dropdown-sep"></div>
+            <button class="dropdown-item" data-action="clearLayer"><span>Очистить активный слой</span><span class="kbd"></span></button>
+            <button class="dropdown-item" data-action="deselect"><span>Снять выделение</span><span class="kbd" data-kbd="deselect"></span></button>
+            <button class="dropdown-item" data-action="invertSelection"><span>Инвертировать выделение</span><span class="kbd"></span></button>
+          </div>
+        </div>
+
+        <div class="menu-group">
+          <button class="menu-trigger" data-menu="menuCanvas">Холст</button>
+          <div class="dropdown-menu" id="menuCanvas">
+            <button class="dropdown-item" data-action="resizeCanvas"><span>Размер холста...</span><span class="kbd"></span></button>
+            <button class="dropdown-item" data-action="flipCanvasH"><span>Отразить по горизонтали</span><span class="kbd"></span></button>
+            <button class="dropdown-item" data-action="flipCanvasV"><span>Отразить по вертикали</span><span class="kbd"></span></button>
+          </div>
+        </div>
+
+        <div class="menu-group">
+          <button class="menu-trigger" data-menu="menuLayer">Слой</button>
+          <div class="dropdown-menu" id="menuLayer">
+            <button class="dropdown-item" data-action="addLayer"><span>Новый слой</span><span class="kbd" data-kbd="addLayer"></span></button>
+            <button class="dropdown-item" data-action="duplicateLayer"><span>Дублировать слой</span><span class="kbd"></span></button>
+            <button class="dropdown-item" data-action="mergeDown"><span>Объединить с нижним</span><span class="kbd" data-kbd="mergeDown"></span></button>
+            <button class="dropdown-item" data-action="flattenAll"><span>Свести все слои</span><span class="kbd"></span></button>
+            <div class="dropdown-sep"></div>
+            <button class="dropdown-item" data-action="exportActiveLayer"><span>Экспорт активного слоя (PNG)</span><span class="kbd"></span></button>
+            <button class="dropdown-item" data-action="deleteLayer"><span>Удалить слой</span><span class="kbd"></span></button>
+          </div>
+        </div>
+
+        <div class="menu-group">
+          <button class="menu-trigger" data-menu="menuView">Вид</button>
+          <div class="dropdown-menu" id="menuView">
+            <button class="dropdown-item" data-action="zoomIn"><span>Увеличить</span><span class="kbd" data-kbd="zoomIn"></span></button>
+            <button class="dropdown-item" data-action="zoomOut"><span>Уменьшить</span><span class="kbd" data-kbd="zoomOut"></span></button>
+            <button class="dropdown-item" data-action="zoomFit"><span>Вписать в экран</span><span class="kbd" data-kbd="zoomFit"></span></button>
+            <button class="dropdown-item" data-action="zoom100"><span>Масштаб 100%</span><span class="kbd"></span></button>
+            <div class="dropdown-sep"></div>
+            <button class="dropdown-item" data-action="toggleRightPanel"><span>Показать/скрыть панели</span><span class="kbd" data-kbd="togglePanels"></span></button>
+          </div>
+        </div>
+
+        <button class="menu-trigger" id="btnShortcutsModal">Клавиши</button>
+      </div>
+
+      <div class="topbar-center">
+        <input type="text" id="projectTitleInput" class="project-title-input" value="Без названия" title="Нажмите, чтобы переименовать проект" />
+      </div>
+
+      <div class="topbar-right">
+        <div class="pressure-badge" title="Индикатор ввода (перо / мышь / тач) и давления">
+          <span id="inputTypeLabel">Мышь</span>
+          <div class="pressure-meter"><div class="pressure-fill" id="pressureFill"></div></div>
+        </div>
+
+        <div class="save-badge" id="saveBadge" title="Состояние автосохранения в IndexedDB">
+          <span class="save-dot"></span>
+          <span id="saveStatusText">Сохранено</span>
+        </div>
+
+        <button class="icon-btn" id="btnUndo" title="Отменить">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11"/></svg>
+        </button>
+        <button class="icon-btn" id="btnRedo" title="Повторить">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5v0A5.5 5.5 0 0 0 9.5 20H13"/></svg>
+        </button>
+
+        <button class="pill-btn" id="btnInstallPwa" style="display:none;border-color:var(--green);color:var(--green);" title="Установить как приложение на Chromebook">Установить</button>
+        <button class="pill-btn" id="btnProjectsTop">Проекты</button>
+        <button class="pill-btn primary" id="btnSaveTop">Сохранить</button>
+        <button class="pill-btn accent" id="btnExportTop">Экспорт</button>
+        <button class="icon-btn" id="btnTogglePanel" title="Скрыть/показать правую панель">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- LEFT TOOLBAR -->
+    <aside class="toolbar" id="toolbar">
+      <button class="tool-btn active" data-tool="brush" title="Кисть">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18.37 2.63L14 7l-1.59-1.59a2 2 0 0 0-2.82 0L8 7l9 9 1.59-1.59a2 2 0 0 0 0-2.82L17 10l4.37-4.37a2.12 2.12 0 1 0-3-3Z"/><path d="M9 8c-2 3-4 3.5-7 4l8 10c2-1 6-5 6-7"/></svg>
+      </button>
+      <button class="tool-btn" data-tool="eraser" title="Ластик">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>
+      </button>
+      <button class="tool-btn" data-tool="eyedropper" title="Пипетка">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m2 22 1-1h3l9-9"/><path d="M3 21v-3l9-9"/><path d="m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3l.4.4Z"/></svg>
+      </button>
+      <button class="tool-btn" data-tool="fill" title="Заливка">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m19 11-8-8-8.6 8.6a2 2 0 0 0 0 2.8l5.2 5.2c.8.8 2 .8 2.8 0L19 11Z"/><path d="m5 2 5 5"/><path d="M2 13h15"/><path d="M22 20a2 2 0 1 1-4 0c0-1.6 1.7-2.4 2-4 .3 1.6 2 2.4 2 4Z"/></svg>
+      </button>
+      <div class="toolbar-sep"></div>
+      <button class="tool-btn" data-tool="lasso" title="Лассо (свободное выделение)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 22a5 5 0 0 1-2-4"/><path d="M3.3 14A6.8 6.8 0 0 1 2 10c0-4.4 4.5-8 10-8s10 3.6 10 8-4.5 8-10 8a12 12 0 0 1-5-1"/><path d="M5 18a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/></svg>
+      </button>
+      <button class="tool-btn" data-tool="rectSelect" title="Прямоугольное выделение">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2"><rect x="4" y="4" width="16" height="16" rx="1"/></svg>
+      </button>
+      <button class="tool-btn" data-tool="move" title="Перемещение слоя">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="5 9 2 12 5 15"/><polyline points="9 5 12 2 15 5"/><polyline points="15 19 12 22 9 19"/><polyline points="19 9 22 12 19 15"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="12" y1="2" x2="12" y2="22"/></svg>
+      </button>
+      <div class="toolbar-sep"></div>
+      <button class="tool-btn" data-tool="hand" title="Рука (перемещение холста)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 11V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v0"/><path d="M14 10V4a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>
+      </button>
+      <button class="tool-btn" data-tool="zoom" title="Лупа (масштаб)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+      </button>
+
+      <div class="color-swatches-mini" title="Основной и фоновый цвет (X — поменять)">
+        <div class="swatch-fg" id="miniFg" style="background: #8b5cf6;"></div>
+        <div class="swatch-bg" id="miniBg" style="background: #ffffff;"></div>
+      </div>
+    </aside>
+
+    <!-- CENTER WORKSPACE -->
+    <main class="workspace" id="workspace">
+      <div class="floating-selection-bar" id="selectionBar">
+        <span style="font-size:11.5px;color:var(--text-muted)">Выделение активно</span>
+        <button class="pill-btn" id="btnSelInvert" style="padding:3px 8px;font-size:11px">Инверсия</button>
+        <button class="pill-btn" id="btnSelClear" style="padding:3px 8px;font-size:11px">Очистить</button>
+        <button class="pill-btn primary" id="btnSelDeselect" style="padding:3px 8px;font-size:11px">Снять</button>
+      </div>
+
+      <div class="canvas-viewport" id="canvasViewport">
+        <div class="canvas-stage" id="canvasStage">
+          <canvas id="displayCanvas"></canvas>
+          <canvas id="overlayCanvas"></canvas>
+        </div>
+      </div>
+
+      <div class="floating-zoom">
+        <button id="btnZoomOut" title="Уменьшить">-</button>
+        <button id="btnZoomReset" title="Вписать в экран"><span id="zoomLabel">100%</span></button>
+        <button id="btnZoomIn" title="Увеличить">+</button>
+      </div>
+    </main>
+
+    <!-- RIGHT SIDEBAR -->
+    <aside class="rightbar" id="rightbar">
+      <!-- Color & Brush Section -->
+      <section class="panel-section">
+        <div class="panel-header">
+          <div class="panel-tabs">
+            <button class="panel-tab active" data-rtab="tabBrush">Кисть</button>
+            <button class="panel-tab" data-rtab="tabColor">Цвет</button>
+            <button class="panel-tab" data-rtab="tabCustomBrush">Мои кисти</button>
+          </div>
+          <button class="icon-btn" id="btnNewBrushModal" title="Создать свою кисть" style="width:24px;height:24px">+</button>
+        </div>
+
+        <div class="panel-body" id="tabBrush">
+          <div class="control-row">
+            <div class="control-label"><span>Размер</span><strong id="valSize">18 px</strong></div>
+            <input type="range" id="rngSize" min="1" max="300" value="18" />
+          </div>
+          <div class="control-row">
+            <div class="control-label"><span>Непрозрачность</span><strong id="valOpacity">100%</strong></div>
+            <input type="range" id="rngOpacity" min="1" max="100" value="100" />
+          </div>
+          <div class="control-row">
+            <div class="control-label"><span>Жёсткость</span><strong id="valHardness">85%</strong></div>
+            <input type="range" id="rngHardness" min="0" max="100" value="85" />
+          </div>
+          <div class="control-row">
+            <div class="control-label"><span>Сглаживание линии</span><strong id="valSmooth">25%</strong></div>
+            <input type="range" id="rngSmooth" min="0" max="90" value="25" />
+          </div>
+          <div class="control-row" id="fillToleranceRow" style="display:none;">
+            <div class="control-label"><span>Допуск заливки</span><strong id="valTolerance">24</strong></div>
+            <input type="range" id="rngTolerance" min="0" max="128" value="24" />
+          </div>
+          <div class="toggle-row">
+            <span>Нажим пера → Размер</span>
+            <input type="checkbox" id="chkPressureSize" checked />
+          </div>
+          <div class="toggle-row">
+            <span>Нажим пера → Прозрачность</span>
+            <input type="checkbox" id="chkPressureOpacity" />
+          </div>
+          <div class="toggle-row">
+            <span>Рисовать только стилусом (Palm Reject)</span>
+            <input type="checkbox" id="chkPenOnly" />
+          </div>
+        </div>
+
+        <div class="panel-body" id="tabColor" style="display:none;">
+          <div class="color-picker-wrap">
+            <div class="sv-box" id="svBox">
+              <canvas id="svCanvas" width="240" height="132"></canvas>
+              <div class="sv-thumb" id="svThumb"></div>
+            </div>
+            <div class="hue-slider-wrap" id="hueSlider">
+              <div class="hue-thumb" id="hueThumb"></div>
+            </div>
+            <div class="color-inputs-row">
+              <div class="color-preview-chip" id="colorPreviewChip"></div>
+              <input type="text" id="hexInput" class="hex-input" value="#8B5CF6" maxlength="7" />
+              <button class="pill-btn" id="btnSwapColors" title="Поменять цвета местами (X)" style="margin-left:auto;">⇄</button>
+            </div>
+            <div class="quick-swatches" id="quickSwatches"></div>
+          </div>
+        </div>
+
+        <div class="panel-body" id="tabCustomBrush" style="display:none;">
+          <div class="brush-presets-grid" id="brushPresetsGrid"></div>
+          <button class="pill-btn primary" id="btnCreateBrushInline" style="width:100%;justify-content:center;">+ Создать свою кисть</button>
+        </div>
+      </section>
+
+      <!-- Layers Section -->
+      <section class="panel-section grow">
+        <div class="panel-header">
+          <span>Слои</span>
+          <span id="layerCountBadge" style="font-family:var(--mono);font-size:11px;">1</span>
+        </div>
+        <div class="layer-controls-top">
+          <div class="layer-blend-row">
+            <select id="selLayerBlend" title="Режим наложения слоя">
+              <option value="source-over">Обычный</option>
+              <option value="multiply">Умножение</option>
+              <option value="screen">Экран</option>
+              <option value="overlay">Перекрытие</option>
+              <option value="darken">Затемнение</option>
+              <option value="lighten">Осветление</option>
+              <option value="color-dodge">Осветление основы</option>
+              <option value="color-burn">Затемнение основы</option>
+              <option value="hard-light">Жёсткий свет</option>
+              <option value="soft-light">Мягкий свет</option>
+              <option value="difference">Разница</option>
+            </select>
+            <span id="valLayerOpacity" style="font-family:var(--mono);font-size:11px;min-width:36px;text-align:right;">100%</span>
+          </div>
+          <input type="range" id="rngLayerOpacity" min="0" max="100" value="100" title="Непрозрачность активного слоя" />
+        </div>
+
+        <div class="layers-list" id="layersList"></div>
+
+        <div class="layers-footer">
+          <div style="display:flex;gap:2px;">
+            <button class="icon-btn" id="btnLayerAdd" title="Добавить слой">+</button>
+            <button class="icon-btn" id="btnLayerDup" title="Дублировать слой">⧉</button>
+            <button class="icon-btn" id="btnLayerUp" title="Слой выше">↑</button>
+            <button class="icon-btn" id="btnLayerDown" title="Слой ниже">↓</button>
+            <button class="icon-btn" id="btnLayerMerge" title="Объединить с нижним">⤓</button>
+          </div>
+          <div style="display:flex;gap:2px;">
+            <button class="icon-btn" id="btnLayerExport" title="Сохранить слой как PNG">⬇</button>
+            <button class="icon-btn" id="btnLayerDelete" title="Удалить слой" style="color:var(--danger);">✕</button>
+          </div>
+        </div>
+      </section>
+    </aside>
+
+    <!-- STATUS BAR -->
+    <footer class="statusbar">
+      <div class="statusbar-group">
+        <span id="statusDims">1920 × 1080 px (300 DPI)</span>
+        <span id="statusTool">Инструмент: Кисть</span>
+      </div>
+      <div class="statusbar-group">
+        <span id="statusCoords">X: 0, Y: 0</span>
+        <span id="statusHistory">История: 0/40</span>
+      </div>
+    </footer>
+  </div>
+
+  <div class="brush-cursor" id="brushCursor"></div>
+  <div class="toast-container" id="toastContainer"></div>
+  <input type="file" id="hiddenFileInput" accept=".chroma,.ora,image/png,image/jpeg,image/webp,image/svg+xml" style="display:none;" />
+  <input type="file" id="hiddenLayerInput" accept="image/png,image/jpeg,image/webp,image/svg+xml" style="display:none;" />
+
+  <!-- MODAL: NEW PROJECT -->
+  <div class="modal-backdrop" id="modalNewProject">
+    <div class="modal">
+      <div class="modal-header">
+        <span class="modal-title">Новый проект</span>
+        <button class="icon-btn" data-close="modalNewProject">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-field">
+          <label>Название проекта</label>
+          <input type="text" id="newProjName" value="Новый рисунок" />
+        </div>
+        <div class="form-field">
+          <label>Пресеты размеров</label>
+          <div class="preset-chips">
+            <button class="preset-chip" data-w="1280" data-h="720" data-dpi="72">HD 1280×720</button>
+            <button class="preset-chip" data-w="1920" data-h="1080" data-dpi="96">Full HD 1920×1080</button>
+            <button class="preset-chip" data-w="2560" data-h="1440" data-dpi="150">2K 2560×1440</button>
+            <button class="preset-chip" data-w="2048" data-h="2048" data-dpi="300">Квадрат 2048×2048</button>
+            <button class="preset-chip" data-w="2480" data-h="3508" data-dpi="300">A4 300 DPI</button>
+          </div>
+        </div>
+        <div class="form-grid">
+          <div class="form-field">
+            <label>Ширина (px)</label>
+            <input type="number" id="newProjW" value="1920" min="64" max="8192" />
+          </div>
+          <div class="form-field">
+            <label>Высота (px)</label>
+            <input type="number" id="newProjH" value="1080" min="64" max="8192" />
+          </div>
+          <div class="form-field">
+            <label>Разрешение (DPI)</label>
+            <input type="number" id="newProjDpi" value="300" min="72" max="600" />
+          </div>
+          <div class="form-field">
+            <label>Фон</label>
+            <select id="newProjBg">
+              <option value="transparent">Прозрачный</option>
+              <option value="#ffffff">Белый</option>
+              <option value="#121218">Тёмный</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="pill-btn" data-close="modalNewProject">Отмена</button>
+        <button class="pill-btn primary" id="btnCreateProjectConfirm">Создать</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: RESIZE CANVAS -->
+  <div class="modal-backdrop" id="modalResize">
+    <div class="modal">
+      <div class="modal-header">
+        <span class="modal-title">Изменить размер холста</span>
+        <button class="icon-btn" data-close="modalResize">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="form-field">
+            <label>Новая ширина (px)</label>
+            <input type="number" id="resizeW" min="64" max="8192" />
+          </div>
+          <div class="form-field">
+            <label>Новая высота (px)</label>
+            <input type="number" id="resizeH" min="64" max="8192" />
+          </div>
+          <div class="form-field">
+            <label>DPI</label>
+            <input type="number" id="resizeDpi" min="72" max="600" />
+          </div>
+          <div class="form-field">
+            <label>Режим</label>
+            <select id="resizeMode">
+              <option value="crop">Обрезать/расширить от центра</option>
+              <option value="scale">Масштабировать содержимое</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="pill-btn" data-close="modalResize">Отмена</button>
+        <button class="pill-btn primary" id="btnResizeConfirm">Применить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: PROJECTS MANAGER -->
+  <div class="modal-backdrop" id="modalProjects">
+    <div class="modal wide">
+      <div class="modal-header">
+        <span class="modal-title">Проекты (локальное хранилище IndexedDB)</span>
+        <button class="icon-btn" data-close="modalProjects">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="projects-grid" id="projectsGrid"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="pill-btn" id="btnNewProjFromMgr">+ Новый проект</button>
+        <button class="pill-btn primary" data-close="modalProjects">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: EXPORT IMAGE -->
+  <div class="modal-backdrop" id="modalExport">
+    <div class="modal">
+      <div class="modal-header">
+        <span class="modal-title">Экспорт изображения</span>
+        <button class="icon-btn" data-close="modalExport">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="form-field">
+            <label>Формат</label>
+            <select id="exportFormat">
+              <option value="image/png">PNG (с прозрачностью)</option>
+              <option value="image/jpeg">JPG / JPEG</option>
+              <option value="image/webp">WebP</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label>Качество (JPG / WebP): <span id="exportQualityLabel">92%</span></label>
+            <input type="range" id="exportQuality" min="10" max="100" value="92" />
+          </div>
+        </div>
+        <div class="form-field">
+          <label>Имя файла</label>
+          <input type="text" id="exportFilename" value="artwork" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="pill-btn" data-close="modalExport">Отмена</button>
+        <button class="pill-btn accent" id="btnExportConfirm">Скачать файл</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CUSTOM BRUSH CREATOR -->
+  <div class="modal-backdrop" id="modalCustomBrush">
+    <div class="modal">
+      <div class="modal-header">
+        <span class="modal-title">Создать собственную кисть</span>
+        <button class="icon-btn" data-close="modalCustomBrush">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="form-field">
+            <label>Название кисти</label>
+            <input type="text" id="cbName" value="Моя кисть" />
+          </div>
+          <div class="form-field">
+            <label>Форма отпечатка</label>
+            <select id="cbShape">
+              <option value="round">Круглая</option>
+              <option value="flat">Плоская / Каллиграфия</option>
+              <option value="bristle">Щетина / Текстура</option>
+              <option value="spray">Брызги / Аэрограф</option>
+              <option value="star">Звезда / Эффект</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label>Интервал (Spacing %)</label>
+            <input type="number" id="cbSpacing" value="15" min="5" max="200" />
+          </div>
+          <div class="form-field">
+            <label>Разброс (Scatter %)</label>
+            <input type="number" id="cbScatter" value="0" min="0" max="200" />
+          </div>
+          <div class="form-field">
+            <label>Угол (градусы)</label>
+            <input type="number" id="cbAngle" value="0" min="0" max="360" />
+          </div>
+          <div class="form-field">
+            <label>Жёсткость по умолчанию (%)</label>
+            <input type="number" id="cbHardness" value="80" min="0" max="100" />
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="pill-btn" data-close="modalCustomBrush">Отмена</button>
+        <button class="pill-btn primary" id="btnSaveCustomBrush">Сохранить кисть</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: KEYBOARD SHORTCUTS -->
+  <div class="modal-backdrop" id="modalShortcuts">
+    <div class="modal wide">
+      <div class="modal-header">
+        <span class="modal-title">Настройка горячих клавиш</span>
+        <button class="icon-btn" data-close="modalShortcuts">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin:0;color:var(--text-muted);font-size:12px;">Нажмите на кнопку сочетания и введите новую комбинацию клавиш (например, Ctrl+Z, B, Alt+S).</p>
+        <div id="shortcutsList" style="display:flex;flex-direction:column;gap:6px;"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="pill-btn" id="btnResetShortcuts">Сбросить по умолчанию</button>
+        <button class="pill-btn primary" data-close="modalShortcuts">Готово</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
